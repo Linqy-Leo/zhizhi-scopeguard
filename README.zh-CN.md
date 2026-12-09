@@ -1,7 +1,9 @@
 # 知止 · ScopeGuard
 
 > **知止而后有定——知所当止，知所当行**
+> 
 > **让产品设计回归问题，先判断该不该加 AI、做 Agent，再把它设计到可评测。**
+> 
 > v1.2 · 方法内核见 [`docs/method.md`](docs/method.md) · English: [`README.md`](README.md)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
