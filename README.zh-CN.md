@@ -87,15 +87,15 @@ flowchart LR
 3. 它会先回读，再问一个问题；你补信息；它给形态判断；你确认后出一份方案。
 4. 材料放进 `projects/<项目名>/materials/`，先扫一遍：
 
-```bash
-python tools/scan_materials.py projects/<项目名>
-```
+    ```bash
+    python tools/scan_materials.py projects/<项目名>
+    ```
 
 5. 跑一遍评测演示：
 
-```bash
-python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/outputs.csv --split dev --out examples/triage-demo/results.csv
-```
+    ```bash
+    python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/outputs.csv --split dev --out examples/triage-demo/results.csv
+    ```
 
 预期输出（节选）：
 

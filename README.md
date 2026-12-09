@@ -83,15 +83,15 @@ In one sentence: it does not provide extra intelligence; it turns judgment into 
 3. It reads back, asks one question, triages the form, and writes a plan after you confirm.
 4. Put materials in `projects/<project>/materials/` and scan them:
 
-```bash
-python tools/scan_materials.py projects/<project>
-```
+    ```bash
+    python tools/scan_materials.py projects/<project>
+    ```
 
 5. Run the evaluation demo:
 
-```bash
-python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/outputs.csv --split dev --out examples/triage-demo/results.csv
-```
+    ```bash
+    python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/outputs.csv --split dev --out examples/triage-demo/results.csv
+    ```
 
 Expected output (abridged):
 
