@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.workbuddy/
+projects/*/data/
+projects/*/materials/
+!projects/_template/materials/
+!projects/_template/materials/.gitkeep
+projects/*/evals/runs/
+examples/*/results.csv

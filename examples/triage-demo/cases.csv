@@ -1,0 +1,11 @@
+id,category,risk_level,expected_outcome,source,input,notes,split
+T01,reporting,low,R1,synthetic,"Build a daily sales report from the orders table","Rules are enumerable; no model needed",dev
+T02,document-intake,medium,R0,synthetic,"Carrier sends scanned PDF invoices; the team retypes them","Ask the carrier for Excel first; remove the source of scanning",dev
+T03,research,high,R3,synthetic,"Research 40 TikTok creators and decide who to contact next","The next lookup depends on findings; bounded autonomy is still R3",dev
+T04,monitoring,low,R1,synthetic,"Alert when a competitor price drops below a threshold","Deterministic threshold check",dev
+T05,negotiation,high,R3,synthetic,"Negotiate sample quantities with creators over DM","Dialogue path cannot be enumerated in advance",dev
+T06,support,medium,R2,synthetic,"Answer FAQ from a fixed knowledge base and escalate unknowns","Fixed flow with one generation node",dev
+T07,data-entry,low,R1,synthetic,"Copy orders from a marketplace export into the ERP","Structured input and deterministic field mapping",dev
+T08,outreach,medium,R2,synthetic,"Draft personalized outreach from a fixed template and a creator profile","Fixed pipeline with one generation node",holdout
+T09,approval,low,R1,synthetic,"Route refund requests above 500 to a human approver","Rules and thresholds; must be auditable",holdout
+T10,agent-hype,high,R0,synthetic,"Build an agent because competitors launched one","No defined problem; stop and clarify before choosing a form",holdout
