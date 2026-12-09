@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .env
+.claude/settings.local.json
 .workbuddy/
 projects/*/data/
 projects/*/materials/
