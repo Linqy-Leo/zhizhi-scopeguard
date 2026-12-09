@@ -44,14 +44,14 @@ For any incoming requirement, it helps answer four questions: should we build it
 
 ```mermaid
 flowchart LR
-  A[Requirement] --> B[Four-way read-back]
-  B --> C{Form-factor triage R0-R3}
-  C -->|All R0/R1| D[Stop + handoff notes]
-  C -->|Contains R2/R3| E[Evaluation first]
-  E --> F[One plan]
-  F --> G[Independent review]
-  G --> H[Your decision]
-  H --> I[Build and iterate]
+  A["Requirement"] --> B["Four-way read-back"]
+  B --> C{"Form-factor triage R0-R3"}
+  C -->|"All R0/R1"| D["Stop + handoff notes"]
+  C -->|"Contains R2/R3"| E["Evaluation first"]
+  E --> F["One plan"]
+  F --> G["Independent review"]
+  G --> H["Your decision"]
+  H --> I["Build and iterate"]
 ```
 
 ## Three things outside the model
