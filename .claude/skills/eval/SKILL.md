@@ -1,6 +1,6 @@
 ---
 name: eval
-description: 为 R2/R3 需求设计评测：结果标准、硬规则、用例集、dev/holdout、通过阈值，并用 grade.py 打分。用户问"怎么验收""怎么判断做得好""通过率"时使用。
+description: 为 R2/R3 需求设计评测：结果标准、硬规则、用例集、dev/holdout、通过阈值，并用 grade.py 打分。用户问"怎么验收""怎么判断做得好""通过率"时调用。
 ---
 
 # 评测设计
@@ -27,13 +27,13 @@ description: 为 R2/R3 需求设计评测：结果标准、硬规则、用例集
 
 `evals/cases.csv` 列：`id,category,risk_level,expected_outcome,source,input,notes,split`
 
-运行：
+运行（将 `my-project` 和 `outputs.csv` 替换为实际项目名和输出文件名）：
 
 ```
-python tools/grade.py projects/<项目名>/evals/cases.csv <outputs.csv> --split dev
+python tools/grade.py projects/my-project/evals/cases.csv projects/my-project/evals/outputs.csv --split dev
 ```
 
-看 `pass^k` 和 95% 区间，不看单一数字。样本少于 30 条时，通过率只能当量级。
+看 `pass^k` 和 95% 匏间，不看单一数字。样本少于 30 条时，通过率只能当量级。
 
 ## 常见错误
 
