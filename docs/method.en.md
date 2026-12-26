@@ -89,8 +89,6 @@ After one run you get four things: a list of requirement facts and gaps; a form-
 - It does not decide for people: whether to build, whether it is worth funding, and acceptance are always human decisions.
 - Its experience library (`lessons/`) only accumulates rules that were written down; unwritten lessons will not be surfaced.
 
-Validation: the method has been exercised on several real scenarios under the four-step workflow and three gates, including termination cases where the answer was "don't build"; the judgment rules, evaluation and review process have each seen some validation.
-
 ---
 
 *This card is the method core of the Zhizhi (ScopeGuard) project. The repo engineers it into a role protocol, stage skills, a read-only reviewer, and runnable evaluation tools.*
