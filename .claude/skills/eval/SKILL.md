@@ -23,9 +23,11 @@ description: 为 R2/R3 需求设计评测：结果标准、硬规则、用例集
 5. **dev/holdout**：holdout 只用于验收，不拿来调参；被调过就声明并补新的。
 6. **阈值**：给 2–3 个方案与代价，由用户定；先说明样本量，再谈百分比。
 
+**R3 人工基线门槛**：R3 方案定稿前，dev 集至少包含一条 `source=real` 且记录实际人工运行结果的用例。`manual_baseline_outcome` 填人工实际结果；仅写 `notes=manual-baseline` 不算基线证据。样本数量与代表性要求由用户在评测方案中确认。缺少该证据时，评测与方案不得定稿；保留 R3 路径判断，不改判为 R0/R2。此项由 reviewer 核对数据文件，`grade.py` 目前不自动验证该字段。
+
 ## 文件与打分
 
-`evals/cases.csv` 列：`id,category,risk_level,expected_outcome,source,input,notes,split`
+`evals/cases.csv` 列：`id,category,risk_level,expected_outcome,source,input,notes,split`；R3 dev 用例另需 `manual_baseline_outcome` 列，记录人工实际运行结果。
 
 运行（将 `my-project` 和 `outputs.csv` 替换为实际项目名和输出文件名）：
 
@@ -33,7 +35,7 @@ description: 为 R2/R3 需求设计评测：结果标准、硬规则、用例集
 python tools/grade.py projects/my-project/evals/cases.csv projects/my-project/evals/outputs.csv --split dev
 ```
 
-看 `pass^k` 和 95% 匏间，不看单一数字。样本少于 30 条时，通过率只能当量级。
+轻模式也必须运行 `grade.py --split dev`，并在评测报告中呈现 `pass^k` 和 95% 置信区间；不能只报百分比。样本少于 30 条时，通过率只能当量级。
 
 ## 常见错误
 

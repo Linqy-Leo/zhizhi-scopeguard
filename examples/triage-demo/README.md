@@ -29,6 +29,16 @@ Expected summary:
 
 Both are the failure modes the method is designed to catch, and both are counted as hard-rule violations rather than averaged away.
 
+## Triage output format example
+
+This is a format illustration based on synthetic case T03, not evidence of a human baseline:
+
+| Subtask | Path | First-release scope | Why not a simpler path | Confidence | R3 human baseline |
+|---|---|---|---|---|---|
+| Research 40 creators; next lookup depends on findings | R3 candidate | Pause finalization until a human-run case is recorded | The next lookup depends on intermediate findings | Medium (inferred from the synthetic description; workflow and evidence unverified) | Not run; baseline not ready |
+
+Confidence describes the evidence for the triage judgment. A missing human baseline blocks R3 plan finalization; it does not reclassify the path as R0 or R2.
+
 ## What this demo is not
 
 - It is not a benchmark, and the numbers must not be cited as model accuracy.
