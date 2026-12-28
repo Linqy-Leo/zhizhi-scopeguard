@@ -5,6 +5,8 @@
 
 [中文版](method.md)
 
+This is a translation of [`method.md`](method.md), the authoritative definition of R0–R3 in this repository.
+
 ## Why it exists
 
 Most AI-assisted product work starts with writing: drop in a requirement, get a PRD. But the most expensive mistake usually happens before writing — the wrong form factor. A problem that a script could solve becomes an agent; an idea that should have been validated goes straight into development. Models know to "think first", but they do not do it reliably, and they tend to follow the user's assumptions.
@@ -69,15 +71,17 @@ For any part that uses AI, define "what counts as correct" before designing how 
 - **Separate dev and holdout**: holdout is for final acceptance only; never tune on it.
 - **Look at intervals, not point estimates**: use pass@k / pass^k with confidence intervals; with fewer than 30 cases, a pass rate is only an order of magnitude.
 
-A scoring script (`tools/grade.py` in this repo) can execute these definitions mechanically, so no one does the arithmetic in their head.
+Before finalizing an R3 plan, the dev set must contain at least one real task case with an actual human-run result. Being able to judge a case without having run it is not an existing baseline. If the baseline is not ready, pause finalization and implementation without changing the R3 path. The user sets the required sample size and representativeness in the evaluation plan.
 
-## Three gates
+The scoring script (`tools/grade.py` in this repo) calculates output results mechanically; it does not validate the human-baseline field, which the reviewer must check.
 
-The method works through three "not complete until" structures, not through discipline:
+## Three protocol gates
 
-1. **Judgment gate**: the form-factor table must include "why not a simpler path".
-2. **Termination gate**: when everything is R0/R1, stop and recommend not building.
-3. **Finalization gate**: before a plan is delivered, it must pass an independent review (read-only, without the drafting reasoning); the review record is a condition of finalizing.
+The method uses three "not complete until" protocol structures. The repository does not mechanically enforce them:
+
+1. **Judgment gate (process check)**: the form-factor table must include "why not a simpler path"; a reviewer can check the submitted source.
+2. **Termination gate (textual convention)**: when everything is R0/R1, stop and recommend not building; there is no automated check.
+3. **Finalization gate (process check)**: a separate read-only reviewer role reviews the plan and leaves a record. This does not guarantee independence of model, session, or input provenance.
 
 ## What it produces
 

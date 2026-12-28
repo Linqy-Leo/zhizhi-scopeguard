@@ -7,7 +7,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-blue)
 
-**At a glance**: 1 workflow · 4 steps · 3 hard gates · 1 runnable eval demo.
+**At a glance**: 1 workflow · 4 steps · 3 protocol gates · 1 runnable eval demo.
 
 Most AI product tools start with writing: drop in a requirement, get a PRD. The expensive mistake usually happens earlier — choosing the wrong form factor. A script becomes an agent; an unvalidated idea goes straight into development. Models know to "think first", but they do not do it reliably, and they tend to agree with the user.
 
@@ -24,14 +24,14 @@ ScopeGuard puts judgment first: split the requirement into subtasks, triage each
 | 知止 · know where to stop | Chasing hype; using an agent for its own sake | R0–R3 triage; terminate when a simpler path is enough |
 | 有定 · settle the problem | Treating the user's proposed solution as the requirement | Four-way read-back: stated / inferred / unconfirmed / conflicting |
 | 能静 · 能安 · be still, be at ease | Drift, invented facts, black-box behavior | Guardrails plus the judgment and termination gates: converge the path, no fabrication, materials are data |
-| 能虑 · deliberate | Shipping features before knowing what "correct" means | Evaluation before design, plus the finalization gate: outcomes, hard rules, dev/holdout, independent review |
+| 能虑 · deliberate | Shipping features before knowing what "correct" means | Evaluation before design, plus the finalization gate: outcomes, hard rules, dev/holdout, a separate read-only review role |
 | 能得 · attain | A polished PRD that cannot ship or be reviewed | A deliverable conclusion and reusable lessons |
 
 The table above is only a metaphor, used to explain the design philosophy.
 
 ## What it is
 
-It does not change the model's intelligence, and it does not try to be smarter than a general assistant. It adds a layer of business constraints on top: the product workflow is fixed into a few mandatory steps, so the model does not skip ahead or wander, and review and evaluation are not optional.
+It does not change the model's intelligence, and it does not try to be smarter than a general assistant. It documents a product workflow as required steps and asks the model to follow them, with review and evaluation records as protocol requirements.
 
 For any incoming requirement, it helps answer four questions: should we build it, what form should it take, what should we cut, and how do we proceed step by step.
 
@@ -49,7 +49,7 @@ flowchart LR
   C -->|"All R0/R1"| D["Stop + handoff notes"]
   C -->|"Contains R2/R3"| E["Evaluation first"]
   E --> F["One plan"]
-  F --> G["Independent review"]
+  F --> G["Read-only review role"]
   G --> H["Your decision"]
   H --> I["Build and iterate"]
 ```
@@ -132,6 +132,9 @@ tools/               optional: grade.py, cost_calc.py, scan_materials.py
 ## Limits
 
 - Judgment and writing still depend on model capability; this project provides process constraints and records, not independent intelligence.
+- The three gates are not tool-enforced: the judgment gate is a reviewer-checkable process check; the all-R0/R1 termination gate is a textual convention; the finalization gate is a reviewer-checkable process check. No current script enforces them.
+- The reviewer is a separate read-only role, not a guarantee of independent model, session, or input provenance; it can only assess the source files it receives.
+- The required status echo is not automatically checked against conversation output; the reviewer checks the project files only.
 - Evaluation content is business-specific; the repo only provides the skeleton, and cases must come from real business.
 - `lessons/` only accumulates what you write down; unwritten experience will not be surfaced.
 - The operating protocol, skills and rule library are written in Chinese. Claude Code can follow them, but an English-speaking team may want to adapt the wording before adopting the repo.
