@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""知止 ScopeGuard v2 确定性门禁校验脚本（平台无关，纯 Python 标准库）。
+"""知止 ScopeGuard v2 机械结构门禁预检脚本（平台无关，纯 Python 标准库）。
+
+定位说明：本脚本是面向自然语言 Markdown 文档的机械缺项预检（类似代码 linter），
+用于卡住缺表、漏列、全 R0/R1 未终止、缺 R3 真实样本与缺评审结论等结构问题；
+业务语义质量与真实性仍由 `reviewer` 只读评审与人最终把关。
 
 默认作用于任意目录下的 `.scopeguard/` 状态目录，向下兼容 `projects/<项目名>/`。
 覆盖 PM 工作流的两个关键拐点（日常对话与草稿零阻断）：
   --stage plan     拐点 ①：生成正式方案/PRD 前（R0–R3 形态判断、必填依据、全 R0/R1 终止、商业账本定性）
-  --stage finalize 拐点 ②：标记定稿交付前（三层验证口径、R3 真实人工基线、只读评审记录、状态一致性）
+  --stage finalize 拐点 ②：标记定稿交付前（同时核验 triage 与方案、缺失分级默认阻断 fail-closed、三层验证、R3 人工基线、评审记录、状态一致性）
   --stage all      默认：同时运行两项检查
 
-防模型自绕过的人工显式覆盖机制：
+人工显式覆盖机制：
   仅认可环境变量 `SCOPEGUARD_OVERRIDE_REASON` 或目标目录内独立文件 `.scopeguard_override`（纯文本原因），
   绝不解析方案正文 Markdown 里的文字。
 
@@ -150,19 +154,19 @@ def check_r3_baseline_csv(cases_path):
 
 def inspect_triage(text):
     """解析形态判断表，返回 (blocks, warns, passes, path_set)。"""
-    blocks, warns, passes = [], [], set()
+    blocks, warns, path_set = [], [], set()
     tbl, path_idx, why_idx = find_triage_table(text)
     if not tbl:
         blocks.append("缺少 R0–R3 形态判断表（需包含“子任务”与“路径”列）。")
-        return blocks, warns, [], passes
+        return blocks, warns, [], path_set
     if why_idx is None:
         blocks.append("形态判断表缺少“为什么不是更左边的路径”列。")
-        return blocks, warns, [], passes
+        return blocks, warns, [], path_set
 
     data_rows = [r for r in tbl["rows"] if any(c.strip() for c in r)]
     if not data_rows:
         blocks.append("形态判断表无数据行，尚未完成子任务分级。")
-        return blocks, warns, [], passes
+        return blocks, warns, [], path_set
 
     missing_why = []
     missing_path = []
@@ -173,7 +177,7 @@ def inspect_triage(text):
         if not tags:
             missing_path.append(idx)
         else:
-            passes.update(tags)
+            path_set.update(tags)
         if w_cell.lower() in PLACEHOLDERS:
             missing_why.append(idx)
 
@@ -183,26 +187,59 @@ def inspect_triage(text):
     if missing_why:
         blocks.append(f"形态判断表第 {missing_why} 行未填写“为什么不是更左边的路径”。")
     if not missing_path and not missing_why:
-        pass_msgs.append(f"形态判断表完整（{len(data_rows)} 个子任务，含路径：{', '.join(sorted(passes))}）。")
-    return blocks, warns, pass_msgs, passes
+        pass_msgs.append(f"形态判断表完整（{len(data_rows)} 个子任务，含路径：{', '.join(sorted(path_set))}）。")
+    return blocks, warns, pass_msgs, path_set
+
+
+def resolve_triage_paths(plan_text, triage_text):
+    """同时扫描 triage.md 与 方案.md，合并识别到的 R0–R3 路径集合。"""
+    combined_paths = set()
+    for src in (triage_text, plan_text):
+        if src:
+            _, _, _, ps = inspect_triage(src)
+            combined_paths.update(ps)
+    return combined_paths
 
 
 def check_business_ledger(text):
-    has_line = bool(re.search(r"(商业账本|省成本|控风险|拉收入|动.*哪一行|business ledger|cost reduction|revenue)", text, re.I))
-    has_attrib_or_cost = bool(re.search(r"(归因|不减员|单成功任务|单任务成本|cost_calc|ROI|attribution)", text, re.I))
-    if has_line and has_attrib_or_cost:
-        return True, "已包含商业账本定性及归因/成本核算口径。"
+    """轻量机械预检：检查非标题正文中是否选定了账本归口行，并写了非空壳的归因或成本说明。"""
+    body_lines = [
+        ln.strip()
+        for ln in text.splitlines()
+        if ln.strip() and not ln.strip().startswith("#") and not ln.strip().startswith("|")
+    ]
+    body = "\n".join(body_lines)
+
+    has_choice = bool(re.search(r"(省成本|控风险|提决策|拉收入|cost reduction|risk|revenue)", body, re.I))
+    # 防止仅填模板空标题（如“- 归因链路：”）或只写“商业账本 ROI 归因”三个空词即放行
+    substantive_attrib = False
+    for ln in body_lines:
+        if re.search(r"(归因|不减员|单成功任务|单任务成本|cost_calc|ROI|成本|attribution)", ln, re.I):
+            cleaned = re.sub(r"^[-*•\s]*", "", ln)
+            if "：" in cleaned or ":" in cleaned:
+                val = re.split(r"[:：]", cleaned, maxsplit=1)[1].strip()
+                if val.lower() not in PLACEHOLDERS and len(val) >= 4:
+                    substantive_attrib = True
+                    break
+            else:
+                stripped = re.sub(r"(商业账本|检查|ROI|归因|成本|省成本|控风险|拉收入|[\s：:，,。./\-])", "", cleaned, flags=re.I)
+                if len(stripped) >= 4:
+                    substantive_attrib = True
+                    break
+
+    if has_choice and substantive_attrib:
+        return True, "商业账本机械预检通过（已明确账本归口行并含归因/成本说明）。"
     missing = []
-    if not has_line:
-        missing.append("动经营账本哪一行（省成本/控风险/拉收入）")
-    if not has_attrib_or_cost:
-        missing.append("归因链路或单任务成本口径")
-    return False, f"商业账本检查不完整，缺少：{'、'.join(missing)}。"
+    if not has_choice:
+        missing.append("动经营账本哪一行（省成本/控风险提决策/拉收入）")
+    if not substantive_attrib:
+        missing.append("非空的归因链路或单任务成本说明")
+    return False, f"商业账本预检未通过，缺少：{'、'.join(missing)}。"
 
 
 def run_stage_plan(base_dir, plan_text, triage_text):
     blocks, warns, passes = [], [], []
-    src_text = triage_text if triage_text else plan_text
+    src_text = triage_text if (triage_text and find_triage_table(triage_text)[0]) else plan_text
     if not src_text:
         blocks.append("未找到形态判断或方案文件（方案.md / plan.md / triage.md）。")
         return blocks, warns, passes, set()
@@ -225,14 +262,21 @@ def run_stage_plan(base_dir, plan_text, triage_text):
     return blocks, warns, passes, path_set
 
 
-def run_stage_finalize(base_dir, plan_text, status_path, path_set, cases_override):
+def run_stage_finalize(base_dir, plan_text, triage_text, status_path, path_set, cases_override):
     blocks, warns, passes = [], [], []
     if not plan_text:
         blocks.append("缺少正式方案文件（方案.md / plan.md），无法定稿。")
         return blocks, warns, passes
 
+    # 同时从 triage.md 与 方案.md 解析分级；若仍缺失则 fail-closed 阻断，避免静默跳过评测检查
     if not path_set:
-        _, _, _, path_set = inspect_triage(plan_text)
+        path_set = resolve_triage_paths(plan_text, triage_text)
+    if not path_set:
+        blocks.append("未在 方案.md 或 triage.md 中找到有效的 R0–R3 形态判断表，无法确认评测与 R3 基线要求（默认阻断）。")
+        return blocks, warns, passes
+
+    if path_set.issubset({"R0", "R1"}):
+        blocks.append("所有子任务均为 R0/R1，触发终止门禁，不应作为 AI 方案定稿。")
 
     # 1. R2/R3 三层评测口径检查
     if path_set.intersection({"R2", "R3"}):
@@ -305,7 +349,7 @@ def run_stage_finalize(base_dir, plan_text, status_path, path_set, cases_overrid
 
 
 def main():
-    ap = argparse.ArgumentParser(description="ScopeGuard v2 确定性门禁校验脚本")
+    ap = argparse.ArgumentParser(description="ScopeGuard v2 机械结构门禁预检脚本")
     ap.add_argument("target_dir", help="工作目录、.scopeguard 目录或 projects/<项目> 目录")
     ap.add_argument("--stage", default="all", choices=["plan", "finalize", "all"], help="检查拐点")
     ap.add_argument("--cases", default=None, help="可选：显式指定 evals/cases.csv 路径")
@@ -338,7 +382,7 @@ def main():
         passes.extend(p)
 
     if a.stage in ("finalize", "all"):
-        b, w, p = run_stage_finalize(base_dir, plan_text, status_path, path_set, a.cases)
+        b, w, p = run_stage_finalize(base_dir, plan_text, triage_text, status_path, path_set, a.cases)
         blocks.extend(b)
         warns.extend(w)
         passes.extend(p)
@@ -360,7 +404,7 @@ def main():
     if a.as_json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        print(f"=== ScopeGuard 门禁校验（目录：{base_dir} | 拐点：{a.stage} | 结果：{status}）===")
+        print(f"=== ScopeGuard 门禁预检（目录：{base_dir} | 拐点：{a.stage} | 结果：{status}）===")
         for p in passes:
             print(f"  [PASS]  {p}")
         for w in warns:

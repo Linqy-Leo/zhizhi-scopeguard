@@ -37,7 +37,7 @@
 - **底线层（确定性 100% 硬卡）**：权限、金额、合规、结构、事实出处，任何一次违规算失败。
 - **业务层（可量化）**：`cases.csv` + `tools/grade.py` 算 `pass@k`、`pass^k` 与 95% Wilson 置信区间；**转人工不踢出分母**（并列报端到端解决率与自主完成率）；按风险等级拆阈值；R3 定稿前用 `--require-r3-baseline` 校验 dev 集含真实人工基线。
 - **专家层（强主观，保持简洁）**：仅用**盲测对比 + 业务采纳率**，不学术化展开。
-- **本地脚本（纯 Python 标准库）**：`tools/grade.py`（评测打分）、`tools/cost_calc.py`（含审校与重试的单成功任务成本）、`tools/check_gate.py`（两拐点确定性门禁）、`tools/scan_materials.py`（指令注入扫描）。**无 Python 或无终端权限时，自动降级为各 SKILL 内置的公式核对表人工核验，不卡死流程。**
+- **本地脚本（纯 Python 标准库）**：`tools/grade.py`（评测打分）、`tools/cost_calc.py`（含审校与重试的单成功任务成本）、`tools/check_gate.py`（两拐点机械结构预检）、`tools/scan_materials.py`（指令注入扫描）。**无 Python 或无终端权限时，手工降级对照 `docs/no-terminal-checklist.md` 与各 SKILL 公式核对表完成人工核验。**
 
 ## 经验沉淀与治理（`lessons/`）
 

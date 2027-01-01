@@ -32,11 +32,11 @@ python tools/grade.py .scopeguard/evals/cases.csv <outputs.csv> --split dev --re
 python tools/cost_calc.py .scopeguard/cost-inputs.json
 ```
 
-## 4. `check_gate.py`（PM 两拐点确定性门禁）
+## 4. `check_gate.py`（PM 两拐点机械结构门禁预检）
 
-在正式立项落盘场景下检查两个关键拐点（临时轻度咨询与草稿不触发）：
-- `--stage plan`：校验形态判断表、逐行“为什么不是更左边的路径”、全 R0/R1 终止门禁与商业账本定性；
-- `--stage finalize`：校验 R2/R3 三层验证口径、R3 真实人工基线、只读评审结论与 `status.md`/`state.json` 阶段一致性；
+面向自然语言 Markdown 的机械缺项预检（类似代码 linter），业务语义真实性仍由 `reviewer` 与人核对。在正式立项落盘场景下检查两个关键拐点（临时轻度咨询与草稿不触发）：
+- `--stage plan`：校验形态判断表、逐行“为什么不是更左边的路径”、全 R0/R1 终止门禁与商业账本非空预检；
+- `--stage finalize`：同时核验 `triage.md` 与 `方案.md`（未找到分级表默认阻断 fail-closed）、R2/R3 三层验证口径、R3 真实人工基线、只读评审结论与 `status.md`/`state.json` 阶段一致性；
 - `--stage all`（默认）：两项同检，加 `--json` 可输出结构化 JSON 供 Hook 调用。
 
 ```bash
@@ -44,13 +44,13 @@ python tools/check_gate.py .scopeguard --stage plan
 python tools/check_gate.py .scopeguard --stage finalize
 ```
 
-**人工显式覆盖（防模型自绕过）**：仅通过环境变量 `SCOPEGUARD_OVERRIDE_REASON="原因"` 或目标目录内独立文件 `.scopeguard_override` 生效，不解析方案正文文字。
+**人工显式覆盖**：通过环境变量 `SCOPEGUARD_OVERRIDE_REASON="原因"` 或目标目录内独立文件 `.scopeguard_override` 生效，不解析方案正文文字。
 
-## 5. `hook_guard.py`（Claude Code 轻量分层 Hook 适配器）
+## 5. `hook_guard.py`（Claude Code 轻量分层 Hook 护栏）
 
-由 `hooks/hooks.json` 自动调用，通过 `stdin` 接收 Claude Code 的 `PreToolUse` / `PostToolUse` JSON 事件：
+由 `hooks/hooks.json` 自动调用，通过 `stdin` 接收 Claude Code 的 `PreToolUse` / `PostToolUse` JSON 事件（低摩擦工作流护栏，非操作系统级安全沙箱）：
 - 非 `.scopeguard/` 路径零阻断、零输出；
-- 禁止 Agent 写入 `.scopeguard/.scopeguard_override`（防自绕过）；
+- 拦截 Agent 通过文件工具或常见 Bash 写命令代写 `.scopeguard/.scopeguard_override`；
 - 编辑方案/评测集后在 `PostToolUse` 输出软检查提示（不阻断）；
 - 仅在向 `.scopeguard/deliverables/` 写入正式交付物、将状态标为定稿/实现、或无视全 R0/R1 终止门禁强写 Agent 设计时在 `PreToolUse` 拦截（返回退出码 `2`）。
 
@@ -62,6 +62,6 @@ python tools/check_gate.py .scopeguard --stage finalize
 python tools/scan_materials.py .scopeguard
 ```
 
-## 无 Python / 无终端环境的降级方式
+## 无 Python / 无终端环境的手工降级方式
 
-当使用桌面端 Agent 无终端或无 Python 权限时，无需单独维护无脚本版本：直接按各 SKILL（`triage` / `eval` / `retro`）末尾的**手工公式核对表**逐项核验并标注“手工核对”。
+当使用桌面端 Agent 无终端或无 Python 权限时，无需单独维护无脚本版本：直接对照一页核对单 [`docs/no-terminal-checklist.md`](../docs/no-terminal-checklist.md) 与各 SKILL（`triage` / `eval` / `retro`）末尾的手工公式表逐项核验并标注“手工核对”。

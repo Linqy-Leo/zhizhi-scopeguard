@@ -40,17 +40,17 @@ flowchart LR
 
 | 使用环境 | 接入方式 | 门禁与脚本说明 |
 |---|---|---|
-| **Claude Code（主交付形态）** | 根目录内置 `.claude-plugin/plugin.json` 与 `hooks/hooks.json`，支持在任意项目通过 `tools/init_scopeguard.py` 初始化 `.scopeguard/` | 日常对话与非 `.scopeguard/` 草稿零阻断；编辑方案/评测后输出软提示；仅在两拐点由 `hook_guard.py` + `check_gate.py` 拦阻（支持用户环境变量或手动 `.scopeguard_override` 覆盖，**禁止 Agent 代填**） |
-| **WorkBuddy / DeepSeek Harness / Cursor 等桌面端 Agent** | 参考 [`ADAPT.md`](ADAPT.md)，复制第三节引导提示词交给目标 Agent 自动探测本地配置完成挂载 | 有终端时直接调用 `tools/*.py`；**无 Python 或无终端权限时，自动降级为各 SKILL 末尾内置的手工公式核对表** |
+| **Claude Code（主交付形态）** | 根目录内置 `.claude-plugin/plugin.json` 与 `hooks/hooks.json`，支持在任意项目通过 `tools/init_scopeguard.py` 初始化 `.scopeguard/` | 日常对话与非 `.scopeguard/` 草稿零阻断；编辑方案/评测后输出软提示；两拐点由 `hook_guard.py` + `check_gate.py` 做**机械结构预检**（覆盖文件工具与常见 Bash 写命令；属低摩擦工作流护栏，非操作系统级安全沙箱） |
+| **WorkBuddy / DeepSeek Harness / Cursor 等桌面端 Agent** | 参考 [`ADAPT.md`](ADAPT.md)，复制第三节引导提示词交给目标 Agent 自动探测本地配置完成挂载 | 有终端时直接调用 `tools/*.py`；**无 Python 或无终端权限时，手工降级对照一页核对单 [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md) 与各 SKILL 公式表** |
 | **仅当检查单手用** | 直接阅读 [`docs/method.md`](docs/method.md) | 不依赖任何 AI 工具，可直接用于 PM 立项与评审 |
 
 ## 实证与演示
 
 1. **裸模型 vs 知止 v2 隔离对照**（[`examples/comparison-v2/README.md`](examples/comparison-v2/README.md)）：
    选取 **AIGC 短视频热点选题** 与 **跨境电商多平台评论 VOC** 两个脱敏场景，在同一基座模型下用完全隔离的只读子代理独立作答，保留全部 4 份完整原文。为避免拿工具自定术语考自己，对照考核参考经典产品探索框架（四大风险、问题准入原则与 AI 产品 Go/No-Go 标准），统一采用 **4 大通用 PM 立项维度 × 7 项检查**（问题准入与事实卫生 / AI 必要性 / 商业可行性与单位经济 / 可控性与上线准备度）逐项比对：
-   - 案例 1（AIGC 短视频热点选题）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7/7 达标**；
-   - 案例 2（跨境电商多平台评论 VOC）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7/7 达标**。
-   *(说明：2 案例定性对照，并非大样本统计学基准；裸模型快速脑暴的优势及实验局限已如实披露于目录说明。)*
+   - 案例 1（AIGC 短视频热点选题）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7 达标**；
+   - 案例 2（跨境电商多平台评论 VOC）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **6 达标 / 1 部分**（原文出现 1 处无依据口头估数，已如实扣分）。
+   *(说明：2 案例定性示例对照，由作者对照归档原文核对，非独立第三方盲评或大样本基准；裸模型快速脑暴的优势、完整提示词与局限详见目录说明。)*
 
 2. **评测脚本演示**（[`examples/triage-demo/README.md`](examples/triage-demo/README.md)）：
 
@@ -87,7 +87,7 @@ ADAPT.md                    跨平台契约式挂载指引
 CLAUDE.md                   v2 主协议（轻度咨询分流 + 四步流程 + 沟通规则）
 .claude/skills/             intake / triage / eval / design / review / retro（含手工公式降级表）
 .claude/agents/             reviewer（只读评审角色）
-docs/                       method.md（中文权威方法卡）/ method.en.md
+docs/                       method.md（中文权威方法卡）/ method.en.md / no-terminal-checklist.md（无终端一页核对单）
 lessons/                    README.md（3 项必填 + 默认 90 天复核与淘汰规则）
 projects/_template/         立项轻模板（context.md / status.md / 方案.md）
 templates/对外产物/          PRD、决策报告、访谈提纲、对外沟通轻模板
@@ -99,7 +99,7 @@ examples/                   triage-demo/（打分脚本演示）+ comparison-v2/
 
 - 不替人做决定：做不做、预算投不投、业务验收永远归人负责；
 - 不替代联网核实：外部平台能力、定价、法规与行业数据须由人提供或核实；
-- 确定性脚本依赖 Python（Claude Code Hook 仅作用于 `.scopeguard/`）；无终端桌面端走手工公式核对表降级，约束力弱于脚本硬拦截；
+- 门禁定位边界：`check_gate.py` 是面向自然语言 Markdown 的机械缺项预检（类似代码 linter），业务语义真实性仍由 `reviewer` 与人复核；Claude Code Hook 是低摩擦工作流护栏，并非操作系统级安全沙箱；无终端场景走 [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md) 手工降级，约束力弱于脚本拦截；
 - `examples/comparison-v2/` 为 2 个案例的行为对照存证，不代表跨模型统计基准；
 - `lessons/` 只保留经人确认写下的规则，需在 `retro` 收尾时按期复核淘汰。
 

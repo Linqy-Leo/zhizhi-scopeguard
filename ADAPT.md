@@ -31,9 +31,9 @@
 2. **两拐点门禁契约**：
    - 拐点 ①（出正式方案/PRD 前）：必须先过 `check_gate.py --stage plan`（含逐行“为什么不是更左边”、全 R0/R1 终止与商业账本 3 问）；
    - 拐点 ②（标记定稿交付前）：必须先过 `reviewer` 只读审阅（不支持子代理时切换“清空视角”只读文件并明示独立性受限）及 `check_gate.py --stage finalize`；
-   - 人工覆盖只能由用户通过环境变量 `SCOPEGUARD_OVERRIDE_REASON` 或手动新建 `.scopeguard/.scopeguard_override` 触发，**禁止 Agent 代填**。
-3. **无 Python / 无终端自动降级契约**：
-   - 若目标桌面端工具没有终端权限或未安装 Python，自动跳过 `tools/*.py`，严格按 `triage` / `eval` / `retro` 技能末尾的**手工公式核对表**计算并显式标注“手工核对”。
+   - 人工覆盖约定通过用户侧环境变量 `SCOPEGUARD_OVERRIDE_REASON` 或手动新建 `.scopeguard/.scopeguard_override` 触发，禁止 Agent 代填（属工作流护栏，非系统级安全沙箱）。
+3. **无 Python / 无终端手工降级契约**：
+   - 若目标桌面端工具没有终端权限或未安装 Python，跳过 `tools/*.py`，由用户与 Agent 手工对照 `docs/no-terminal-checklist.md` 及 `triage` / `eval` / `retro` 技能末尾的公式核对表核验并标注“手工核对”。
 
 ---
 

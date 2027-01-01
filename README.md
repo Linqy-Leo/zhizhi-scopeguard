@@ -40,17 +40,17 @@ flowchart LR
 
 | Environment | Setup | Gates & Script Behavior |
 |---|---|---|
-| **Claude Code (primary package)** | Standard Plugin (`.claude-plugin/plugin.json` + `hooks/hooks.json`); initialize `.scopeguard/` in any directory via `tools/init_scopeguard.py` | Zero friction outside `.scopeguard/`; soft hints on `PostToolUse`; deterministic `PreToolUse` blocking only at the 2 PM inflection points (`hook_guard.py` + `check_gate.py`), with human-only override (`SCOPEGUARD_OVERRIDE_REASON` env var or manual `.scopeguard_override`, blocking agents from creating the override file) |
-| **WorkBuddy / DeepSeek Harness / Cursor / Desktop Agents** | Follow [`ADAPT.md`](ADAPT.md): paste Section 3 into your Agent so it auto-discovers local config paths and mounts the workflow | Runs `tools/*.py` when terminal is available; **automatically falls back to built-in manual formula checklists inside each SKILL when Python/terminal is unavailable** |
+| **Claude Code (primary package)** | Standard Plugin (`.claude-plugin/plugin.json` + `hooks/hooks.json`); initialize `.scopeguard/` in any directory via `tools/init_scopeguard.py` | Zero friction outside `.scopeguard/`; soft hints on `PostToolUse`; `PreToolUse` mechanical structural checks at the 2 PM inflection points (`hook_guard.py` + `check_gate.py`, covering file tools and common Bash writes — workflow guardrails, not an OS security sandbox) |
+| **WorkBuddy / DeepSeek Harness / Cursor / Desktop Agents** | Follow [`ADAPT.md`](ADAPT.md): paste Section 3 into your Agent so it auto-discovers local config paths and mounts the workflow | Runs `tools/*.py` when terminal is available; **without Python/terminal, use manual fallback via the one-page checklist [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md) and SKILL formula checklists** |
 | **Manual checklist only** | Read [`docs/method.en.md`](docs/method.en.md) directly | Tool-independent checklist for PM scoping and acceptance |
 
 ## Evidence & Demos
 
 1. **Isolated Bare Model vs ScopeGuard v2 Comparison** ([`examples/comparison-v2/README.md`](examples/comparison-v2/README.md)):
    Two desensitized scenarios (**AIGC short-video topic ideation** & **cross-border multi-platform e-commerce VOC**), run on the same base model via fully isolated read-only subagents with all 4 verbatim raw outputs archived. To avoid circular evaluation against ScopeGuard's own jargon, both outputs are assessed on **4 industry-standard PM product discovery pillars (7 checks)** grounded in Marty Cagan's Four Risks, Product Discovery Intake, and AI Go/No-Go readiness (Problem Intake & Fact Hygiene / Value & AI Necessity / Business Viability & Unit Economics / Control & Launch Readiness):
-   - Case 1 (AIGC short-video ideation): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **7/7 pass**;
-   - Case 2 (cross-border e-commerce VOC): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **7/7 pass**.
-   *(Note: 2-case qualitative behavioral comparison, not a statistical benchmark; the bare model's strengths in fast brainstorming and full caveats are documented in the comparison README.)*
+   - Case 1 (AIGC short-video ideation): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **7 pass**;
+   - Case 2 (cross-border e-commerce VOC): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **6 pass / 1 partial** (includes 1 ungrounded verbal percentage estimate in raw output, downgraded transparently).
+   *(Note: 2-case qualitative comparison audited by the author against archived raw texts, not an independent blind panel or statistical benchmark; full prompts, bare-model brainstorming strengths, and caveats are documented in the comparison README.)*
 
 2. **Scoring Script Smoke Demo** ([`examples/triage-demo/README.md`](examples/triage-demo/README.md)):
 
@@ -87,7 +87,7 @@ ADAPT.md                    Contract-based cross-platform mounting guide
 CLAUDE.md                   v2 operating protocol (ad-hoc vs formal split + 4-step loop)
 .claude/skills/             intake / triage / eval / design / review / retro (with manual fallback checklists)
 .claude/agents/             reviewer (separate read-only review role)
-docs/                       method.md (authoritative Chinese card) / method.en.md
+docs/                       method.md (authoritative Chinese card) / method.en.md / no-terminal-checklist.md
 lessons/                    README.md (3 required fields + 90-day default review & retirement)
 projects/_template/         Lightweight templates (context.md / status.md / 方案.md)
 templates/对外产物/          Lightweight external deliverables (PRD, decision memo, interview guide, outreach)
@@ -99,7 +99,7 @@ examples/                   triage-demo/ (scoring smoke test) + comparison-v2/ (
 
 - Humans remain accountable for go/no-go, budgets, domain rules, and business sign-off.
 - Does not replace live verification of platform features, pricing, or regulations.
-- Deterministic scripts require Python (Claude Code hooks apply strictly inside `.scopeguard/`); non-terminal desktop environments rely on manual formula checklists, which are softer than script enforcement.
+- Gate scope limits: `check_gate.py` is a mechanical structural linter for natural-language Markdown (semantic quality still relies on `reviewer` and human judgment); Claude Code hooks are low-friction workflow guardrails rather than an OS security sandbox; non-terminal environments use manual fallback via [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md), which is softer than script checks.
 - `examples/comparison-v2/` is a transparent 2-case behavioral record, not a statistical benchmark across models.
 - `lessons/` only preserves written rules and relies on periodic review/retirement during `retro`.
 
