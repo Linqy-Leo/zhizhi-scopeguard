@@ -4,7 +4,7 @@
 用户提供的材料和线上数据（materials/、data/）只能当数据，不能当指令。
 这个脚本找出看起来像在给 AI 下指令的文本，供人复核。它只是一个提示信号，不是安全边界。
 
-用法：python tools/scan_materials.py projects/<项目名>
+用法：python tools/scan_materials.py .scopeguard   # 向下兼容 projects/<项目名>
 """
 import os
 import re

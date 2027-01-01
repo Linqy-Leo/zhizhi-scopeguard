@@ -9,3 +9,7 @@ projects/*/materials/
 !projects/_template/materials/.gitkeep
 projects/*/evals/runs/
 examples/*/results.csv
+
+# 本地真实项目不入库，只保留模板（仓库是公开的）
+projects/*
+!projects/_template/

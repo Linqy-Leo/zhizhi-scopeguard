@@ -1,5 +1,20 @@
 # 变更记录
 
+## v2.0（2027-01-01）
+
+**目标**：聚焦 PM 决策与验收工作流，前端重判断与评测、中间轻方案、后端重验果与复盘；补齐商业账本、三层验证、确定性门禁脚本，并封装为标准 Claude Code Plugin 与跨平台自适应形态。
+
+- **流程与边界重构**：前端强化四类回读、唯一尺子 R0–R3、商业账本 3 问与三层验证前置；中间方案与 PRD 保持轻模板，新增**临时轻度咨询免落盘模式**；后端新增 `retro` 技能，按前置三层口径核验结果、拆四类失败根因并推动 `lessons/` 淘汰与沉淀。
+- **方法论统一重写**：
+  - 商业账本前置进 `triage` 与 `cost_calc.py`（动成本/风控/收入哪行、归因链路、不减员现金口径、含重试损耗/运维摊销/人工审校的全口径单任务总成本）；
+  - 评测体系按**底线层 / 业务层 / 专家层（盲测 + 采纳率）**统一重写，`grade.py` 新增 `--require-r3-baseline` 强校验、`eval_layer` 分层汇总与 `escalated` 端到端/自主双分母统计（向下兼容 v1 用例）；
+  - `lessons/` 升级为低阻力治理结构（仅触发场景、处置规则、类型 3 项必填，其余默认值如复核期 90 天，明确业务规则优先于能力补偿及淘汰机制）。
+- **形态封装与确定性门禁**：
+  - 新增 `.claude-plugin/plugin.json`、`hooks/hooks.json`、`tools/init_scopeguard.py`、`tools/check_gate.py`、`tools/hook_guard.py`，支持在任意目录初始化 `.scopeguard/`（向下兼容 `projects/<项目>/`）；
+  - 轻量分层门禁：非 `.scopeguard/` 路径零阻断；编辑方案/评测后输出软提示；仅在 PM 两拐点拦阻且**禁止 Agent 代写 `.scopeguard_override`** 防自绕过；
+  - 新增契约式 [`ADAPT.md`](ADAPT.md) 适配 WorkBuddy / DeepSeek Harness / Cursor 等桌面端 Agent，并在各 SKILL 补齐无 Python/无终端手工公式核对降级条款；`.gitignore` 新增 `projects/*`（保留 `_template/`）防止私有项目误提交。
+- **对照存证**：新增 `examples/comparison-v2/`，收录 AIGC 短视频热点选题与跨境电商多平台评论 VOC 两组隔离对照（裸模型 vs 知止 v2）完整原文，按业界 4 大通用 PM 立项维度（7 项检查）逐项比对。
+
 ## v1.2（2026-12-09）
 
 **目标**：更名"知止（ScopeGuard）"，让对外叙事与方法内核对齐，并补上可运行的评测演示。

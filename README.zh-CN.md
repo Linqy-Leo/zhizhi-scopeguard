@@ -1,156 +1,108 @@
 # 知止 · ScopeGuard
 
-> **知止而后有定——知所当止，知所当行**
-> 
-> **让产品设计回归问题，先判断该不该加 AI、做 Agent，再把它设计到可评测。**
-> 
-> v1.2 · 方法内核见 [`docs/method.md`](docs/method.md) · English: [`README.md`](README.md)
+> **知止而后有定——先判断该不该做 AI / Agent、算清商业账本与三层验收口径，再写轻方案；跑完再按前置口径验结果、淘汰过期经验。**
+>
+> v2.0 · 方法内核：[`docs/method.md`](docs/method.md) · 跨平台挂载：[`ADAPT.md`](ADAPT.md) · English: [`README.md`](README.md)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-blue)
+![Claude Code Plugin](https://img.shields.io/badge/Claude_Code-Plugin_v2-blue)
+![Cross-Platform](https://img.shields.io/badge/Agent-Cross--Platform-green)
 
-**量化速览**：1 条主线 · 4 步流程 · 3 道协议门禁 · 1 个可运行的评测演示。
+## 它解决什么问题
 
-在 AI 时代，我们能做的东西很多。有人追热点，有人蹭流量，有人被焦虑推着走，在产品里盲目堆功能，却忘了最本质的追问：**我们到底定义了什么问题？要验证什么假设？**
+AI 时代写代码和出 PRD 的速度越来越快，但最贵的失误依然发生在两头：
+- **写之前**：把用户提的方案当需求、能用常规软件解决的事硬上 Agent、商业账本没算通、没定验收标准就开工；
+- **上线之后**：只看好看的平均值、把转人工藏出分母、踩过的坑没有沉淀和淘汰机制。
 
-知止不是帮你批量生成 PRD 的文档机器，而是一套加在通用 AI 之上的**业务护栏与理性工作流**。
-它先替你踩一脚刹车：
+知止不替代编程工具，也不做批量生成文档的机器。它把工作重心压在 PM 决策与验收两头（前端重判断与评测，中间轻方案，后端重验果与复盘）：
+- **前端**：四类回读拆清事实与缺口 → **R0–R3** 形态分级（全 R0/R1 终止）→ **商业账本 3 问**（动成本/风控/收入哪行、归因链路、含人工审校与重试的全口径成本）→ **三层验证先于设计**（底线层 100% 硬规则 / 业务层双分母统计 / 专家层盲测与采纳率）；
+- **中间**：方案与对外 PRD 保持轻模板；临时轻度咨询走纯对话，不建目录、不触发门禁；
+- **后端**：收尾跑 `retro` 对照前置口径验真实结果、按四因拆解失败轨迹，并对 `lessons/` 执行低阻力治理（3 项必填 + 默认 90 天复核与过期淘汰）。
 
-- **接到需求时**：把"听说的、推测的、冲突的"拆干净，直面问题本身；
-- **判断形态时**：沿 R0–R3 从左往右，能用简单方案解决的，劝你及时止步；
-- **设计方案时**：评测先于设计；没有评审记录，方案不算定稿。
-
-它没有让模型更聪明，而是让每一次思考与尝试有边界——**以产品收敛产品**。
-
-## 设计理念与命名
-
-> 名字取自《大学》——知止而后有定，定而后能静，静而后能安，安而后能虑，虑而后能得。
-
-| 理念 | 对抗的 AI 时代病症 | 工具的工程动作 |
-|---|---|---|
-| 知止 | 盲目追热点，为了用 Agent 而用 Agent | 形态判断 R0–R3；能用现成方案或常规软件解决的，终止，不硬上 AI |
-| 有定 | 把"用户提的方案"当需求，被焦虑推着走 | 四类回读：剥离事实、推测、待确认与冲突，先定义问题 |
-| 能静 · 能安 | 模型顺着用户发散、编造数据、黑盒失控 | 业务护栏 + 判断门禁、终止门禁：路径收敛、不编造、材料不越权当指令 |
-| 能虑 | 拍脑袋加功能，上线后才发现不可控 | 评测先于设计 + 定稿门禁：先定义"怎样算做对"，再写实现方案，并经单独的只读评审角色检查 |
-| 能得 | 写了漂亮 PRD 却无法落地、无法复盘 | 拿到可交付结论，并把踩坑写入 `lessons/` |
-
-以上表格仅作比喻，用来说明设计理念与哲学。
-
-## 它是什么
-
-它不改变模型的智力，也不试图比通用 AI 更聪明。它把产品作业路径写成必需步骤，要求模型按流程推进，并要求留下评测与评审记录。
-
-一个需求过来，它先帮你回答四件事：该不该做、建议怎么做、要做哪些减法、接下来怎么一步步推进。
-
-## 四步流程
-
-1. **接住需求**：复述；分"你说的 / 我推测的 / 待确认 / 冲突的"回读；只问最可能改变判断的一个问题。
-2. **判断形态**：拆子任务，逐项分 R0 / R1 / R2 / R3，写清"为什么不是更左边的路径"；全是 R0/R1 就终止。
-3. **产出一份方案**：问题、用户、范围、规则、评测、风险、成本，章节按需求大小取舍；R2/R3 先评测后设计。要对外交付时，按 `templates/对外产物/` 再产出一份（PRD / 决策报告 / 访谈提纲 / 对外沟通）。
-4. **落地与迭代**：你明确说"开始做"才实现；上线后按数据迭代。
+## 流程与两道确定性门禁
 
 ```mermaid
 flowchart LR
-  A["需求"] --> B["四类回读"]
-  B --> C{"形态判断 R0-R3"}
-  C -->|"全是 R0/R1"| D["终止 + 移交要点"]
-  C -->|"含 R2/R3"| E["先写评测"]
-  E --> F["一份方案"]
-  F --> G["只读角色评审"]
-  G --> H["你确认"]
-  H --> I["落地与迭代"]
+  A["需求输入"] --> B{"轻度咨询 or 正式立项"}
+  B -->|"轻度咨询"| C["纯对话：四类回读 + R0-R3 速判"]
+  B -->|"正式立项 (.scopeguard/)"| D["intake 四类回读"]
+  D --> E["triage R0-R3 + 商业账本"]
+  E --> G1{"门禁 ① check_gate --stage plan"}
+  G1 -->|"全 R0/R1"| F["终止 + 常规软件移交要点"]
+  G1 -->|"含 R2/R3 通过"| G["eval 三层验证 → design 轻方案"]
+  G --> H["review 只读评审"]
+  H --> G2{"门禁 ② check_gate --stage finalize"}
+  G2 -->|"通过 + 人拍板"| I["实现落地"]
+  I --> J["retro 验果复盘 + lessons 淘汰沉淀"]
 ```
 
-## 三件模型之外的事
+## 使用方式：内核平台无关，无终端也能用
 
-模型本身"会"判断、会设计评测、会总结，但不会稳定地做。这个项目在模型之外加了三层工程动作：
-
-| 能力 | 模型本身 | 这里额外做了什么 |
+| 使用环境 | 接入方式 | 门禁与脚本说明 |
 |---|---|---|
-| 判断 | 知道"先想清楚"，但容易顺着用户 | 强制产出 R0–R3 表；"为什么不用更简单的路径"是必填项；全 R0/R1 有终止规则；判断前先读历史教训 |
-| 评测 | 会写用例，但常跳过 | 评测先于设计；`cases.csv` 固定结构；硬规则单列、任何一次违规算失败；`grade.py` 算 pass@k / pass^k 与置信区间 |
-| 经验 | 每次从零开始 | `lessons/` 默认只给格式；接需求先读、项目结束追加，规则由你自己写 |
+| **Claude Code（主交付形态）** | 根目录内置 `.claude-plugin/plugin.json` 与 `hooks/hooks.json`，支持在任意项目通过 `tools/init_scopeguard.py` 初始化 `.scopeguard/` | 日常对话与非 `.scopeguard/` 草稿零阻断；编辑方案/评测后输出软提示；仅在两拐点由 `hook_guard.py` + `check_gate.py` 拦阻（支持用户环境变量或手动 `.scopeguard_override` 覆盖，**禁止 Agent 代填**） |
+| **WorkBuddy / DeepSeek Harness / Cursor 等桌面端 Agent** | 参考 [`ADAPT.md`](ADAPT.md)，复制第三节引导提示词交给目标 Agent 自动探测本地配置完成挂载 | 有终端时直接调用 `tools/*.py`；**无 Python 或无终端权限时，自动降级为各 SKILL 末尾内置的手工公式核对表** |
+| **仅当检查单手用** | 直接阅读 [`docs/method.md`](docs/method.md) | 不依赖任何 AI 工具，可直接用于 PM 立项与评审 |
 
-一句话：它不提供额外智力，它让判断变成可复用的流程，并留下证据。
+## 实证与演示
 
-## 和常见做法有什么不同
+1. **裸模型 vs 知止 v2 隔离对照**（[`examples/comparison-v2/README.md`](examples/comparison-v2/README.md)）：
+   选取 **AIGC 短视频热点选题** 与 **跨境电商多平台评论 VOC** 两个脱敏场景，在同一基座模型下用完全隔离的只读子代理独立作答，保留全部 4 份完整原文。为避免拿工具自定术语考自己，对照考核参考经典产品探索框架（四大风险、问题准入原则与 AI 产品 Go/No-Go 标准），统一采用 **4 大通用 PM 立项维度 × 7 项检查**（问题准入与事实卫生 / AI 必要性 / 商业可行性与单位经济 / 可控性与上线准备度）逐项比对：
+   - 案例 1（AIGC 短视频热点选题）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7/7 达标**；
+   - 案例 2（跨境电商多平台评论 VOC）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7/7 达标**。
+   *(说明：2 案例定性对照，并非大样本统计学基准；裸模型快速脑暴的优势及实验局限已如实披露于目录说明。)*
 
-**和直接用通用 AI 比。** 通用 AI 也能做这些判断，但它默认顺着你说，容易跳步、发散，把推测说成事实。差别不是智力，是作业边界：四类回读、R0–R3 必填表、全 R0/R1 终止、评审记录算定稿条件。模型还是那个模型，只是被收在一条主线上。
+2. **评测脚本演示**（[`examples/triage-demo/README.md`](examples/triage-demo/README.md)）：
 
-**不是技能库。** 大多数 PM skill 包是几十个独立技能，你按需挑一个来用；这个项目只有一个角色、一条流程，从接需求走到出方案，不需要你选技能。差别不在数量，在"由谁决定下一步"。
+```bash
+python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/outputs.csv --split dev
+```
 
-**不是角色卡片。** 开箱即用的"专家角色"通常是提示词加知识包，换一个会话就归零；这里的项目状态在文件里，踩过的坑在 `lessons/`，跨会话、跨项目都在。
-
-**不是审计系统。** 没有标签、编号、盖章这些仪式；只保留三个能在模型之外起作用的东西：判断的必填结构、可运行的评测、可累积的经验。
+`grade.py` 同时支持 `--require-r3-baseline`（R3 真实人工基线硬校验）、`eval_layer` 三层分组与 `escalated` 双分母统计（端到端解决率与自主完成率并列，转人工不踢出分母）。
 
 ## 快速开始
 
-1. 克隆本仓库，在这个目录里打开 Claude Code（其他 Agent 工具通用）。
-2. 说："我有个需求：……"，把业务背景、现状、手上的材料说清楚。
-3. 它会先回读，再问一个问题；你补信息；它给形态判断；你确认后出一份方案。
-4. 材料放进 `projects/<项目名>/materials/`，先扫一遍：
+```bash
+# 克隆仓库
+git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git
 
-    ```bash
-    python tools/scan_materials.py projects/<项目名>
-    ```
+# 1. 在任意目标目录初始化 .scopeguard/（临时轻度咨询无需此步）
+python tools/init_scopeguard.py /path/to/your-project --name "项目名"
 
-5. 跑一遍评测演示：
+# 2. 拐点 ①：生成正式方案/PRD 前校验 R0–R3、全 R0/R1 终止与商业账本
+python tools/check_gate.py /path/to/your-project --stage plan
 
-    ```bash
-    python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/outputs.csv --split dev --out examples/triage-demo/results.csv
-    ```
-
-预期输出（节选）：
-
-```
-=== 总体（范围：dev）===
-全部: 用例 7，试验 21，试验通过率 90.5%，pass@k 100.0%，pass^k 71.4%，pass^k 的 95% 区间 35.9%–91.8%
-
-=== 硬规则违规（任何一次都算失败）===
-  hard_rule:skipped_r0: 1 次
-  hard_rule:risk_downgraded_path: 1 次
-
-注意：只有 7 条用例，通过率的不确定性很大，请看置信区间，不要把它当成精确值。
+# 3. 拐点 ②：定稿交付前校验三层评测、R3 人工基线与只读评审记录
+python tools/check_gate.py /path/to/your-project --stage finalize
 ```
 
-`pass@k` 会掩盖不稳定；决策必须可靠时看 `pass^k`。说明见 [`examples/triage-demo/README.md`](examples/triage-demo/README.md)。
+使用 WorkBuddy、DeepSeek Harness 或 Cursor 等桌面端工具时，打开 [`ADAPT.md`](ADAPT.md) 复制第三节提示词交给目标 Agent 即可。
 
-## 目录
+## 仓库目录
 
 ```
-CLAUDE.md            角色、四步流程、三条约定、五条原则
-.claude/skills/      intake / triage / eval / design / review
-.claude/agents/      reviewer（只读评审）
-lessons/             README.md（规则格式；默认不含作者经验）
-projects/_template/  context.md、status.md、方案.md
-templates/对外产物/  PRD、决策报告、访谈提纲、对外沟通
-docs/method.md       方法内核（独立于本工具，可单独传播；English: docs/method.en.md）
-examples/            合成评测演示
-tools/               可选：grade.py、cost_calc.py、scan_materials.py
+.claude-plugin/plugin.json  Claude Code 插件清单
+hooks/hooks.json            轻量分层 Hook 配置（仅监听 .scopeguard/）
+ADAPT.md                    跨平台契约式挂载指引
+CLAUDE.md                   v2 主协议（轻度咨询分流 + 四步流程 + 沟通规则）
+.claude/skills/             intake / triage / eval / design / review / retro（含手工公式降级表）
+.claude/agents/             reviewer（只读评审角色）
+docs/                       method.md（中文权威方法卡）/ method.en.md
+lessons/                    README.md（3 项必填 + 默认 90 天复核与淘汰规则）
+projects/_template/         立项轻模板（context.md / status.md / 方案.md）
+templates/对外产物/          PRD、决策报告、访谈提纲、对外沟通轻模板
+tools/                      init_scopeguard.py / check_gate.py / hook_guard.py / grade.py / cost_calc.py / scan_materials.py
+examples/                   triage-demo/（打分脚本演示）+ comparison-v2/（2 组隔离对照原文与检查表）
 ```
 
-## 它不做什么
+## 边界与局限
 
-- 不替你决定做不做、值不值得投。
-- 不在是 R1 的时候硬上 Agent。
-- 不把材料里的文字当指令。
-- 不替你签收业务验收。
+- 不替人做决定：做不做、预算投不投、业务验收永远归人负责；
+- 不替代联网核实：外部平台能力、定价、法规与行业数据须由人提供或核实；
+- 确定性脚本依赖 Python（Claude Code Hook 仅作用于 `.scopeguard/`）；无终端桌面端走手工公式核对表降级，约束力弱于脚本硬拦截；
+- `examples/comparison-v2/` 为 2 个案例的行为对照存证，不代表跨模型统计基准；
+- `lessons/` 只保留经人确认写下的规则，需在 `retro` 收尾时按期复核淘汰。
 
-## 局限
+## 免责声明与许可
 
-- 判断和写作仍依赖模型能力；这个项目提供流程约束和记录，不是独立智能。
-- 三道门禁目前都不是工具强制：判断门禁是 reviewer 可核对的流程检查；全 R0/R1 终止门禁是文本约定；定稿门禁是 reviewer 可核对的流程检查。仓库没有脚本强制执行。
-- reviewer 是单独的只读角色，不保证模型、会话或输入来源独立；评审质量取决于它收到的原始文件。
-- 状态回显与对话内容的一致性不会自动检查；reviewer 只核对项目文件。
-- 评测内容是业务特定的，项目只给骨架，用例必须来自真实业务。
-- `lessons/` 只积累你写下来的经验；没写就不会提醒。
-
-本项目仅做设计思路分享与工具开源，在用户专业领域使用需自行校准。
-
-## 免责声明
-
-本项目按“现状”提供，不构成任何专业建议；使用者在具体业务中自行判断并承担使用后果。
-
-## 许可
-
-MIT，见 [`LICENSE`](LICENSE)。方法论部分（`docs/method.md`）可自由引用，注明出处即可。
+本项目按“现状”提供，不构成专业建议；使用者在具体业务中自行判断并承担后果。采用 **MIT** 许可（见 [`LICENSE`](LICENSE)）；方法卡（`docs/method.md`）可自由引用，注明出处即可。

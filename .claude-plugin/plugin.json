@@ -1,0 +1,19 @@
+{
+  "name": "zhizhi-scopeguard",
+  "displayName": "知止 · ScopeGuard",
+  "version": "2.0.0",
+  "description": "PM 决策与验收工作流：先辨问题、R0–R3 形态分级、商业账本检查与三层验证前置，轻方案落地，收尾验果与经验治理。",
+  "license": "MIT",
+  "skills": [
+    "./.claude/skills/intake",
+    "./.claude/skills/triage",
+    "./.claude/skills/eval",
+    "./.claude/skills/design",
+    "./.claude/skills/review",
+    "./.claude/skills/retro"
+  ],
+  "agents": [
+    "./.claude/agents/reviewer.md"
+  ],
+  "hooks": "./hooks/hooks.json"
+}
