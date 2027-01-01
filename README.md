@@ -47,10 +47,11 @@ flowchart LR
 ## Evidence & Demos
 
 1. **Isolated Bare Model vs ScopeGuard v2 Comparison** ([`examples/comparison-v2/README.md`](examples/comparison-v2/README.md)):
-   Two desensitized scenarios (**AIGC short-video topic ideation** & **cross-border multi-platform e-commerce VOC**), run on the same base model via fully isolated read-only subagents with all 4 verbatim raw outputs archived. To avoid circular evaluation against ScopeGuard's own jargon, both outputs are assessed on **4 industry-standard PM product discovery pillars (7 checks)** grounded in Marty Cagan's Four Risks, Product Discovery Intake, and AI Go/No-Go readiness (Problem Intake & Fact Hygiene / Value & AI Necessity / Business Viability & Unit Economics / Control & Launch Readiness):
-   - Case 1 (AIGC short-video ideation): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **7 pass**;
-   - Case 2 (cross-border e-commerce VOC): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **6 pass / 1 partial** (includes 1 ungrounded verbal percentage estimate in raw output, downgraded transparently).
-   *(Note: 2-case qualitative comparison audited by the author against archived raw texts, not an independent blind panel or statistical benchmark; full prompts, bare-model brainstorming strengths, and caveats are documented in the comparison README.)*
+   Covers **3 desensitized PM scenarios** with full verbatim raw outputs archived. To avoid circular evaluation against ScopeGuard's own jargon, outputs are assessed on **4 industry-standard PM product discovery pillars (7 checks)** grounded in Marty Cagan's Four Risks, Product Discovery Intake, and AI Go/No-Go readiness:
+   - Case 1 (AIGC short-video ideation · isolated subagents): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **7 pass**;
+   - Case 2 (cross-border e-commerce VOC · isolated subagents): high-baseline bare model **1 pass / 3 partial / 3 fail** vs ScopeGuard v2 **6 pass / 1 partial** (1 ungrounded verbal estimate transparently downgraded);
+   - Case 3 (B2B SaaS sales agent · clean web sessions + **independent third-party Gemini review**): bare ChatGPT **4/14** and bare Qwen **4/14** vs DeepSeek reading the public repo links **9/14**; in a **same-model ChatGPT incognito control**, loading the public links compressed a ~4,000-char premature multi-agent blueprint into a ~750-char disciplined first-turn clarification with zero fabricated numbers.
+   *(Note: 3-case qualitative behavioral comparison, not a large-N statistical benchmark; full experimental conditions, bare-model brainstorming strengths, and judge-identified defects are transparently documented in the comparison README.)*
 
 2. **Scoring Script Smoke Demo** ([`examples/triage-demo/README.md`](examples/triage-demo/README.md)):
 
@@ -92,7 +93,7 @@ lessons/                    README.md (3 required fields + 90-day default review
 projects/_template/         Lightweight templates (context.md / status.md / 方案.md)
 templates/对外产物/          Lightweight external deliverables (PRD, decision memo, interview guide, outreach)
 tools/                      init_scopeguard.py / check_gate.py / hook_guard.py / grade.py / cost_calc.py / scan_materials.py
-examples/                   triage-demo/ (scoring smoke test) + comparison-v2/ (2 isolated raw comparisons)
+examples/                   triage-demo/ (scoring smoke test) + comparison-v2/ (3 isolated raw comparisons & third-party review)
 ```
 
 ## Limits
@@ -100,7 +101,7 @@ examples/                   triage-demo/ (scoring smoke test) + comparison-v2/ (
 - Humans remain accountable for go/no-go, budgets, domain rules, and business sign-off.
 - Does not replace live verification of platform features, pricing, or regulations.
 - Gate scope limits: `check_gate.py` is a mechanical structural linter for natural-language Markdown (semantic quality still relies on `reviewer` and human judgment); Claude Code hooks are low-friction workflow guardrails rather than an OS security sandbox; non-terminal environments use manual fallback via [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md), which is softer than script checks.
-- `examples/comparison-v2/` is a transparent 2-case behavioral record, not a statistical benchmark across models.
+- `examples/comparison-v2/` is a transparent 3-case behavioral record, not a statistical benchmark across models.
 - `lessons/` only preserves written rules and relies on periodic review/retirement during `retro`.
 
 ## Disclaimer & License

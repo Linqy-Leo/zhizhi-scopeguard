@@ -47,10 +47,11 @@ flowchart LR
 ## 实证与演示
 
 1. **裸模型 vs 知止 v2 隔离对照**（[`examples/comparison-v2/README.md`](examples/comparison-v2/README.md)）：
-   选取 **AIGC 短视频热点选题** 与 **跨境电商多平台评论 VOC** 两个脱敏场景，在同一基座模型下用完全隔离的只读子代理独立作答，保留全部 4 份完整原文。为避免拿工具自定术语考自己，对照考核参考经典产品探索框架（四大风险、问题准入原则与 AI 产品 Go/No-Go 标准），统一采用 **4 大通用 PM 立项维度 × 7 项检查**（问题准入与事实卫生 / AI 必要性 / 商业可行性与单位经济 / 可控性与上线准备度）逐项比对：
-   - 案例 1（AIGC 短视频热点选题）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7 达标**；
-   - 案例 2（跨境电商多平台评论 VOC）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **6 达标 / 1 部分**（原文出现 1 处无依据口头估数，已如实扣分）。
-   *(说明：2 案例定性示例对照，由作者对照归档原文核对，非独立第三方盲评或大样本基准；裸模型快速脑暴的优势、完整提示词与局限详见目录说明。)*
+   覆盖 **3 个脱敏真实场景**，全部保留完整原始输出。为避免拿工具自定术语考自己，统一采用参考业界四大风险、问题准入与 AI Go/No-Go 标准的 **4 大通用 PM 立项维度 × 7 项检查** 比对：
+   - 案例 1（AIGC 短视频热点选题 · 同基座子代理）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **7 达标**；
+   - 案例 2（跨境电商多平台评论 VOC · 同基座子代理）：高基线裸模型 **1 达标 / 3 部分 / 3 未达标** vs 知止 v2 **6 达标 / 1 部分**（如实披露 1 处口头估数反例）；
+   - 案例 3（B2B SaaS 销售自动报价 · 外部纯净网页 + **第三方独立模型 Gemini 评审**）：ChatGPT 裸模型 **4/14**、千问裸模型 **4/14** vs DeepSeek 读公开链接 **9/14**；**同模型 ChatGPT 隐身对照**中，读公开链接将约 4,000 字抢跑架构收束为约 750 字精准首轮澄清（零编造数字）。
+   *(说明：3 案例定性行为对照，非大样本统计基准；各轮实验前提、裸模型快速脑暴优势与裁判指出的缺点均已如实披露于目录说明。)*
 
 2. **评测脚本演示**（[`examples/triage-demo/README.md`](examples/triage-demo/README.md)）：
 
@@ -92,7 +93,7 @@ lessons/                    README.md（3 项必填 + 默认 90 天复核与淘�
 projects/_template/         立项轻模板（context.md / status.md / 方案.md）
 templates/对外产物/          PRD、决策报告、访谈提纲、对外沟通轻模板
 tools/                      init_scopeguard.py / check_gate.py / hook_guard.py / grade.py / cost_calc.py / scan_materials.py
-examples/                   triage-demo/（打分脚本演示）+ comparison-v2/（2 组隔离对照原文与检查表）
+examples/                   triage-demo/（打分脚本演示）+ comparison-v2/（3 组隔离对照原文与第三方独立评审记录）
 ```
 
 ## 边界与局限
@@ -100,7 +101,7 @@ examples/                   triage-demo/（打分脚本演示）+ comparison-v2/
 - 不替人做决定：做不做、预算投不投、业务验收永远归人负责；
 - 不替代联网核实：外部平台能力、定价、法规与行业数据须由人提供或核实；
 - 门禁定位边界：`check_gate.py` 是面向自然语言 Markdown 的机械缺项预检（类似代码 linter），业务语义真实性仍由 `reviewer` 与人复核；Claude Code Hook 是低摩擦工作流护栏，并非操作系统级安全沙箱；无终端场景走 [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md) 手工降级，约束力弱于脚本拦截；
-- `examples/comparison-v2/` 为 2 个案例的行为对照存证，不代表跨模型统计基准；
+- `examples/comparison-v2/` 为 3 个场景的行为对照存证，不代表跨模型大样本统计基准；
 - `lessons/` 只保留经人确认写下的规则，需在 `retro` 收尾时按期复核淘汰。
 
 ## 免责声明与许可

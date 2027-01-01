@@ -13,7 +13,7 @@
   - 新增 `.claude-plugin/plugin.json`、`hooks/hooks.json`、`tools/init_scopeguard.py`、`tools/check_gate.py`、`tools/hook_guard.py`，支持在任意目录初始化 `.scopeguard/`（向下兼容 `projects/<项目>/`）；
   - 轻量分层门禁：非 `.scopeguard/` 路径零阻断；编辑方案/评测后输出软提示；仅在 PM 两拐点拦阻（覆盖文件工具与常见 Bash 写命令，属低摩擦工作流护栏；`--stage finalize` 同时核验 `triage.md` 与 `方案.md` 且缺分级时默认阻断）；
   - 新增契约式 [`ADAPT.md`](ADAPT.md) 适配 WorkBuddy / DeepSeek Harness / Cursor 等桌面端 Agent，并附一页无终端手工降级核对单 [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md)；`.gitignore` 新增 `projects/*`（保留 `_template/`）防止私有项目误提交。
-- **对照存证**：新增 `examples/comparison-v2/`，收录 AIGC 短视频热点选题与跨境电商多平台评论 VOC 两组隔离对照（裸模型 vs 知止 v2）完整原文，按业界 4 大通用 PM 立项维度（7 项检查）逐项比对。
+- **对照存证与第三方实测收口**：新增 `examples/comparison-v2/`，收录 AIGC 短视频热点选题、跨境电商多平台评论 VOC 与 B2B SaaS 销售自动报价 3 组隔离对照原文（含同模型 ChatGPT 隐身对照、千问/DeepSeek 跨模型横向实测及独立第三方 Gemini 评审记录），按业界 4 大通用 PM 立项维度（7 项检查）比对；并根据盲评反馈在 `CLAUDE.md` 与 `intake/SKILL.md` 补齐“去协议腔、提问言行一致、首轮轻量挂钩账本与红线”体验收敛。
 
 ## v1.2（2026-12-09）
 
