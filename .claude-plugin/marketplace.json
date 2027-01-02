@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "zhizhi-scopeguard-marketplace",
   "version": "2.0.1",
-  "description": "知止 · ScopeGuard：面向 PM 角色的决策与验收 AI 工作流插件。",
+  "description": "知止 · ScopeGuard（AI Product Decision Gate for PMs）：面向 PM 角色的立项决策与验收工作流插件。",
   "owner": {
     "name": "Linqy-Leo"
   },
@@ -10,7 +10,7 @@
     {
       "name": "zhizhi-scopeguard",
       "version": "2.0.1",
-      "description": "PM 决策与验收工作流：四类回读、R0–R3 形态判断、商业账本检查、三层验证前置、只读评审与收尾复盘。",
+      "description": "面向 PM 与 AI Builder 的立项决策与验收门禁：四类回读、R0–R3 形态判断、投入产出核算、三层验收前置、只读评审与上线复盘。",
       "source": "./"
     }
   ]

@@ -1,8 +1,8 @@
 {
   "name": "zhizhi-scopeguard",
-  "displayName": "知止 · ScopeGuard",
+  "displayName": "知止 · ScopeGuard (AI Product Decision Gate for PMs)",
   "version": "2.0.1",
-  "description": "PM 决策与验收工作流：先辨问题、R0–R3 形态分级、商业账本检查与三层验证前置，轻方案落地，收尾验果与经验治理。",
+  "description": "面向 PM 与 AI Builder 的立项决策与验收门禁：先辨问题、R0–R3 形态判断、投入产出核算与三层验收前置，上线后按前置标准复盘与经验治理。",
   "author": {
     "name": "Linqy-Leo",
     "url": "https://github.com/Linqy-Leo"
