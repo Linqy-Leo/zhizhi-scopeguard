@@ -61,16 +61,33 @@ python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/output
 
 `grade.py` also supports `--require-r3-baseline` (hard check for a real human-run R3 baseline in `dev`), optional `eval_layer` grouping, and optional `escalated` dual-denominator reporting (end-to-end vs autonomous completion rates without dropping escalations from the denominator).
 
-## Quick Start
+## Quick Start (Pick Your Environment)
+
+### Option 1: Claude Code (One-Step Plugin Install)
 
 ```bash
-# One-step Claude Code plugin install directly from GitHub
 /plugin install zhizhi-scopeguard --marketplace Linqy-Leo/zhizhi-scopeguard
+```
 
-# Or clone locally
-git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git
+### Option 2: WorkBuddy / DeepSeek Harness / Cursor / Desktop Agents
 
-# 1. Initialize .scopeguard/ in any project (skip for ad-hoc chat)
+- Download the latest `Source code (zip)` from GitHub **Releases** (or run `git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git`);
+- Open [`ADAPT.md`](ADAPT.md) and paste Section 3 into your Agent to auto-mount; without Python or terminal access, use the one-page manual checklist [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md).
+
+### Option 3: Plain Web Chat (ChatGPT / DeepSeek / Gemini — Zero Install)
+
+Paste this method card URL directly into any web AI chat before sharing your requirement:
+
+```text
+https://raw.githubusercontent.com/Linqy-Leo/zhizhi-scopeguard/main/docs/method.en.md
+```
+
+---
+
+### Local Scripts for Formal Scoped Projects (Skip for Ad-Hoc Chat)
+
+```bash
+# 1. Initialize .scopeguard/ in any project
 python tools/init_scopeguard.py /path/to/your-project --name "my-project"
 
 # 2. Gate 1: check R0–R3 rationale, all-R0/R1 stop rule, and business ledger before formal plan/PRD
@@ -79,8 +96,6 @@ python tools/check_gate.py /path/to/your-project --stage plan
 # 3. Gate 2: check 3-layer eval, R3 human baseline, read-only review record, and status before finalization
 python tools/check_gate.py /path/to/your-project --stage finalize
 ```
-
-For WorkBuddy, DeepSeek Harness, Cursor, or other desktop Agents, open [`ADAPT.md`](ADAPT.md) and paste Section 3 into your Agent.
 
 ## Repository Layout
 

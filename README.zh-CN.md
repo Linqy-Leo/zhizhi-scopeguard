@@ -61,16 +61,33 @@ python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/output
 
 `grade.py` 同时支持 `--require-r3-baseline`（R3 真实人工基线硬校验）、`eval_layer` 三层分组与 `escalated` 双分母统计（端到端解决率与自主完成率并列，转人工不踢出分母）。
 
-## 快速开始
+## 快速开始（按你的工具选一种，1 分钟上手）
+
+### 方式 1：Claude Code（一行直接安装插件）
 
 ```bash
-# Claude Code 一行直接从 GitHub 安装插件（推荐，无需手动克隆）
 /plugin install zhizhi-scopeguard --marketplace Linqy-Leo/zhizhi-scopeguard
+```
 
-# 或克隆仓库本地使用
-git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git
+### 方式 2：WorkBuddy / DeepSeek Harness / Cursor 等桌面端 Agent
 
-# 1. 在任意目标目录初始化 .scopeguard/（临时轻度咨询无需此步）
+- 在仓库右侧 **Releases** 下载最新版 `Source code (zip)` 解压（或执行 `git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git`）；
+- 打开 [`ADAPT.md`](ADAPT.md)，复制第三节引导提示词交给你的 Agent 自动挂载；无终端或无 Python 时，直接对照一页核对单 [`docs/no-terminal-checklist.md`](docs/no-terminal-checklist.md)。
+
+### 方式 3：纯网页 AI 对话（ChatGPT / DeepSeek / Gemini 等，零安装）
+
+直接在网页对话里粘贴以下链接，让模型先读再回答你的需求即可：
+
+```text
+https://raw.githubusercontent.com/Linqy-Leo/zhizhi-scopeguard/main/docs/method.md
+```
+
+---
+
+### 正式立项本地脚本（可选，临时轻度咨询无需初始化）
+
+```bash
+# 1. 在任意目标目录初始化 .scopeguard/
 python tools/init_scopeguard.py /path/to/your-project --name "项目名"
 
 # 2. 拐点 ①：生成正式方案/PRD 前校验 R0–R3、全 R0/R1 终止与商业账本
@@ -79,8 +96,6 @@ python tools/check_gate.py /path/to/your-project --stage plan
 # 3. 拐点 ②：定稿交付前校验三层评测、R3 人工基线与只读评审记录
 python tools/check_gate.py /path/to/your-project --stage finalize
 ```
-
-使用 WorkBuddy、DeepSeek Harness 或 Cursor 等桌面端工具时，打开 [`ADAPT.md`](ADAPT.md) 复制第三节提示词交给目标 Agent 即可。
 
 ## 仓库目录
 
