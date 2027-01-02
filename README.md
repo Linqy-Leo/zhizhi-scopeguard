@@ -64,7 +64,10 @@ python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/output
 ## Quick Start
 
 ```bash
-# Clone the repo
+# One-step Claude Code plugin install directly from GitHub
+/plugin install zhizhi-scopeguard --marketplace Linqy-Leo/zhizhi-scopeguard
+
+# Or clone locally
 git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git
 
 # 1. Initialize .scopeguard/ in any project (skip for ad-hoc chat)
@@ -82,7 +85,7 @@ For WorkBuddy, DeepSeek Harness, Cursor, or other desktop Agents, open [`ADAPT.m
 ## Repository Layout
 
 ```
-.claude-plugin/plugin.json  Standard Claude Code plugin manifest
+.claude-plugin/             Standard Claude Code plugin manifests (plugin.json + marketplace.json)
 hooks/hooks.json            Lightweight layered hooks (scoped strictly to .scopeguard/)
 ADAPT.md                    Contract-based cross-platform mounting guide
 CLAUDE.md                   v2 operating protocol (ad-hoc vs formal split + 4-step loop)

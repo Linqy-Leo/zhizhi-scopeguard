@@ -1,5 +1,13 @@
 # 变更记录
 
+## v2.0.1（2027-01-02）
+
+**目标**：根据另一台机器上的 Claude Code 真机实测（`claude plugin validate` + 插件挂载 + 同基座 3 子代理盲评 12/14 vs 7/14）收口修复工程与体验细节。
+
+- **Hook 协议与跨宿主兼容**：`tools/hook_guard.py` 改为标准 `stderr` 输出中文拦截原因 + `exit 2`（不混写 `stdout`），解决宿主仅显示“Blocked by hook”的问题；`hooks/hooks.json` 与 `hook_guard.py` 兼容 `Bash` 及桌面端 MCP Shell 工具名（`mcp__.*__bash`）。
+- **单仓库一键安装**：补齐 `.claude-plugin/plugin.json` 的 `author` 字段并新增 `.claude-plugin/marketplace.json`，支持 `/plugin install zhizhi-scopeguard --marketplace Linqy-Leo/zhizhi-scopeguard` 直接安装。
+- **纯插件模式自洽与提问收紧**：在 `intake/SKILL.md` 内补齐“不编数字 / 材料即数据”底线（避免纯插件加载未读根 `CLAUDE.md` 时丢失原则），并将首轮“待确认”收紧为 2–3 条最关键缺口，杜绝名义问 1 题实际塞十余问。
+
 ## v2.0（2027-01-01）
 
 **目标**：聚焦 PM 决策与验收工作流，前端重判断与评测、中间轻方案、后端重验果与复盘；补齐商业账本、三层验证、确定性门禁脚本，并封装为标准 Claude Code Plugin 与跨平台自适应形态。

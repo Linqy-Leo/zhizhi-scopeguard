@@ -64,7 +64,10 @@ python tools/grade.py examples/triage-demo/cases.csv examples/triage-demo/output
 ## 快速开始
 
 ```bash
-# 克隆仓库
+# Claude Code 一行直接从 GitHub 安装插件（推荐，无需手动克隆）
+/plugin install zhizhi-scopeguard --marketplace Linqy-Leo/zhizhi-scopeguard
+
+# 或克隆仓库本地使用
 git clone https://github.com/Linqy-Leo/zhizhi-scopeguard.git
 
 # 1. 在任意目标目录初始化 .scopeguard/（临时轻度咨询无需此步）
@@ -82,7 +85,7 @@ python tools/check_gate.py /path/to/your-project --stage finalize
 ## 仓库目录
 
 ```
-.claude-plugin/plugin.json  Claude Code 插件清单
+.claude-plugin/             Claude Code 插件清单（plugin.json + marketplace.json 一键安装）
 hooks/hooks.json            轻量分层 Hook 配置（仅监听 .scopeguard/）
 ADAPT.md                    跨平台契约式挂载指引
 CLAUDE.md                   v2 主协议（轻度咨询分流 + 四步流程 + 沟通规则）

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Claude Code 轻量分层门禁 Hook 适配脚本（纯 Python 标准库）。
 
-定位说明：本脚本是低摩擦的工作流护栏（覆盖 Write/Edit/MultiEdit 及常见 Bash 写命令），
+定位说明：本脚本是低摩擦的工作流护栏（覆盖 Write/Edit/MultiEdit 及常见 Bash/MCP Shell 写命令），
 并非操作系统级安全沙箱；若 Agent 拥有无限制终端权限，强安全隔离仍依赖宿主机权限边界。
+
+协议对齐（Claude Code PreToolUse / PostToolUse）：
+- PreToolUse 阻断：仅向 stderr 输出清晰中文原因（不混写 stdout），并返回退出码 2，确保宿主完整透出给用户与模型；
+- PostToolUse 软提示：向 stdout 输出 `hookSpecificOutput.additionalContext` JSON，返回退出码 0（永不阻断）。
 
 行为边界：
 1. 非 `.scopeguard/` 目录下的常规编辑、草稿与命令：零阻断、零输出；
-2. 拦截 Agent 通过文件工具或常见 Bash 写命令创建/改写 `.scopeguard/.scopeguard_override`；
-3. `PostToolUse`：编辑 `.scopeguard/evals/` 或 `.scopeguard/方案.md` 后仅输出软检查提示（不阻断）；
-4. `PreToolUse`：仅在 PM 两拐点拦截（用户可通过环境变量或手动创建 `.scopeguard_override` 覆盖）：
-   - 拐点 ①：向 `.scopeguard/deliverables/` 写入正式交付物，或已有全 R0/R1 判定却强写 Agent 设计；
-   - 拐点 ②：将 `.scopeguard/state.json` / `status.md` 标为定稿/实现，或向 `deliverables/` 写入交付物时未过定稿校验。
-
-退出码（遵循 Claude Code Hook 协议）：0 = 放行；2 = 阻断并反馈原因。
+2. 拦截 Agent 通过文件工具或常见 Shell 写命令创建/改写 `.scopeguard/.scopeguard_override`；
+3. `PostToolUse`：编辑 `.scopeguard/evals/` 或 `.scopeguard/方案.md` 后仅输出软检查提示；
+4. `PreToolUse`：仅在 PM 两拐点拦截（用户可通过环境变量或手动创建 `.scopeguard_override` 覆盖）。
 """
 import json
 import os
@@ -20,11 +20,12 @@ import re
 import subprocess
 import sys
 
-if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+for stream in (sys.stdout, sys.stderr):
+    if not stream.isatty() and hasattr(stream, "reconfigure"):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 CHECK_GATE = os.path.join(TOOLS_DIR, "check_gate.py")
@@ -36,6 +37,10 @@ BASH_WRITE_RE = re.compile(
 
 def norm_path(p):
     return (p or "").replace("\\", "/")
+
+
+def join_blocks(blocks):
+    return "；".join(str(b).strip().rstrip("。；") for b in (blocks or []) if str(b).strip())
 
 
 def locate_scopeguard(file_path, cwd):
@@ -82,14 +87,8 @@ def run_gate(sg_dir, stage):
 
 
 def emit_pre_deny(reason):
-    payload = {
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "message": reason,
-        }
-    }
-    print(json.dumps(payload, ensure_ascii=False))
+    """遵循 Claude Code PreToolUse 规范：exit 2 时只向 stderr 输出原因，不混写 stdout。"""
+    print(reason, file=sys.stderr)
     return 2
 
 
@@ -102,6 +101,11 @@ def emit_post_hint(hint):
     }
     print(json.dumps(payload, ensure_ascii=False))
     return 0
+
+
+def is_bash_tool(tool_name):
+    low = (tool_name or "").strip().lower()
+    return low == "bash" or low.endswith("__bash")
 
 
 def is_finalizing_state(rel, content):
@@ -134,24 +138,24 @@ def handle_bash_pre(cmd, cwd):
         return 0
     if ".scopeguard_override" in cmd.lower():
         return emit_pre_deny(
-            "ScopeGuard 工作流护栏拦截：禁止通过终端命令代写 .scopeguard_override，人工覆盖必须由用户本人创建或设置环境变量 SCOPEGUARD_OVERRIDE_REASON。"
+            "ScopeGuard 门禁拦截：禁止通过终端命令代写 .scopeguard_override；如需人工覆盖，请由用户本人手动创建该文件或设置环境变量 SCOPEGUARD_OVERRIDE_REASON。"
         )
     sg_dir = locate_scopeguard_from_cmd(cmd, cwd)
     if re.search(r"\.scopeguard[\\/]+deliverables", cmd, re.I):
         rc, data = run_gate(sg_dir, "all")
         if rc != 0:
-            reasons = "；".join(data.get("blocks") or [])
+            reasons = join_blocks(data.get("blocks"))
             return emit_pre_deny(
-                f"ScopeGuard 门禁拦截（禁止绕过写入正式交付物）：{reasons}。如需人工覆盖，请由用户设置 SCOPEGUARD_OVERRIDE_REASON。"
+                f"ScopeGuard 门禁拦截（正式交付前尚有缺项）：{reasons}。请补齐后再交付；如需人工强行放行，请由用户设置环境变量 SCOPEGUARD_OVERRIDE_REASON。"
             )
     if re.search(r"\.scopeguard[\\/]+(state\.json|status\.md)", cmd, re.I) and re.search(
         r"(finalized|定稿|实现|交付)", cmd, re.I
     ):
         rc, data = run_gate(sg_dir, "finalize")
         if rc != 0:
-            reasons = "；".join(data.get("blocks") or [])
+            reasons = join_blocks(data.get("blocks"))
             return emit_pre_deny(
-                f"ScopeGuard 定稿门禁拦截（拐点 ②）：{reasons}。请补齐三层验收与评审记录，或由用户显式覆盖。"
+                f"ScopeGuard 定稿门禁拦截（拐点 ②）：{reasons}。请补齐三层验收口径与只读评审记录，或由用户显式覆盖。"
             )
     return 0
 
@@ -170,8 +174,9 @@ def main():
     tool_input = event.get("tool_input") or {}
     cwd = event.get("cwd") or os.getcwd()
 
-    if hook_event == "PreToolUse" and tool_name == "Bash":
-        return handle_bash_pre(str(tool_input.get("command") or ""), cwd)
+    if hook_event == "PreToolUse" and is_bash_tool(tool_name):
+        cmd = str(tool_input.get("command") or tool_input.get("cmd") or "")
+        return handle_bash_pre(cmd, cwd)
 
     if tool_name not in ("Write", "Edit", "MultiEdit"):
         return 0
@@ -187,7 +192,7 @@ def main():
     # 1. 拦阻 Agent 自行创建/修改人工覆盖文件
     if hook_event == "PreToolUse" and rel_low == ".scopeguard_override":
         return emit_pre_deny(
-            "ScopeGuard 工作流护栏拦截：.scopeguard_override 为人工显式覆盖标记，必须由用户本人手动创建或通过环境变量 SCOPEGUARD_OVERRIDE_REASON 触发，禁止 Agent 代写。"
+            "ScopeGuard 门禁拦截：.scopeguard_override 为人工显式覆盖标记，必须由用户本人手动创建或通过环境变量 SCOPEGUARD_OVERRIDE_REASON 触发，禁止 Agent 代写。"
         )
 
     # 2. PreToolUse：仅拦两个关键 PM 拐点
@@ -195,16 +200,16 @@ def main():
         if rel_low.startswith("deliverables/"):
             rc, data = run_gate(sg_dir, "all")
             if rc != 0:
-                reasons = "；".join(data.get("blocks") or [])
+                reasons = join_blocks(data.get("blocks"))
                 return emit_pre_deny(
-                    f"ScopeGuard 门禁拦截（正式交付前未达标）：{reasons}。如需人工覆盖，请由用户设置环境变量 SCOPEGUARD_OVERRIDE_REASON 或手动创建 .scopeguard/.scopeguard_override。"
+                    f"ScopeGuard 门禁拦截（正式交付前尚有缺项）：{reasons}。请先补齐后再写入交付物；如需人工覆盖，请由用户设置环境变量 SCOPEGUARD_OVERRIDE_REASON 或手动创建 .scopeguard/.scopeguard_override。"
                 )
             return 0
 
         if is_finalizing_state(rel_low, incoming):
             rc, data = run_gate(sg_dir, "finalize")
             if rc != 0:
-                reasons = "；".join(data.get("blocks") or [])
+                reasons = join_blocks(data.get("blocks"))
                 return emit_pre_deny(
                     f"ScopeGuard 定稿门禁拦截（拐点 ②）：{reasons}。请补齐三层验收口径、R3 人工基线或只读评审记录，或由用户显式覆盖。"
                 )
@@ -215,7 +220,7 @@ def main():
             if os.path.isfile(triage_file):
                 rc, data = run_gate(sg_dir, "plan")
                 if rc != 0 and any("终止门禁" in b for b in (data.get("blocks") or [])):
-                    reasons = "；".join(data.get("blocks") or [])
+                    reasons = join_blocks(data.get("blocks"))
                     return emit_pre_deny(
                         f"ScopeGuard 终止门禁拦截（拐点 ①）：{reasons}。如需人工覆盖，请由用户显式设置 SCOPEGUARD_OVERRIDE_REASON。"
                     )
@@ -228,7 +233,7 @@ def main():
             blocks = data.get("blocks") or []
             warns = data.get("warns") or []
             if blocks or warns:
-                items = [f"待补项：{b}" for b in blocks[:4]] + [f"提示：{w}" for w in warns[:2]]
+                items = [f"待补项：{b.rstrip('。')}" for b in blocks[:4]] + [f"提示：{w.rstrip('。')}" for w in warns[:2]]
                 return emit_post_hint("[ScopeGuard 软检查提示，未阻断] " + " | ".join(items))
         return 0
 
